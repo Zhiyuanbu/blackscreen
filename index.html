@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Screen</title>
+  <style>
+      * {
+          margin: 0;
+          padding: 0;
+      }
+      
+      body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          overflow: hidden;
+      }
+      
+      #startScreen {
+          text-align: center;
+          color: white;
+          padding: 40px;
+          background: rgba(255, 255, 255, 0.1);
+          border-radius: 20px;
+          backdrop-filter: blur(10px);
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+          max-width: 500px;
+      }
+      
+      h1 {
+          font-size: 2.5em;
+          margin-bottom: 20px;
+          text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      
+      .description {
+          font-size: 1.1em;
+          margin-bottom: 30px;
+          line-height: 1.6;
+      }
+      
+      .instructions {
+          background: rgba(255, 255, 255, 0.2);
+          padding: 20px;
+          border-radius: 10px;
+          margin-bottom: 30px;
+          text-align: left;
+      }
+      
+      .instructions h3 {
+          margin-bottom: 15px;
+          font-size: 1.3em;
+      }
+      
+      .instructions ul {
+          list-style: none;
+          padding-left: 0;
+      }
+      
+      .instructions li {
+          margin: 10px 0;
+          padding-left: 25px;
+          position: relative;
+      }
+      
+      .instructions li:before {
+          content: "✓";
+          position: absolute;
+          left: 0;
+          color: #4ade80;
+          font-weight: bold;
+          font-size: 1.2em;
+      }
+      
+      .key-combo {
+          display: inline-block;
+          background: rgba(0, 0, 0, 0.3);
+          padding: 5px 12px;
+          border-radius: 5px;
+          font-weight: bold;
+          color: #4ade80;
+          font-family: 'Courier New', monospace;
+          font-size: 1.1em;
+      }
+      
+      #startButton {
+          background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+          color: white;
+          border: none;
+          padding: 20px 50px;
+          font-size: 1.5em;
+          font-weight: bold;
+          border-radius: 50px;
+          cursor: pointer;
+          box-shadow: 0 5px 20px rgba(74, 222, 128, 0.4);
+          transition: all 0.3s ease;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+      }
+      
+      #startButton:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 8px 30px rgba(74, 222, 128, 0.6);
+      }
+      
+      #startButton:active {
+          transform: translateY(-1px);
+      }
+      
+      #blackscreen {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: #000000;
+          z-index: 999999;
+          cursor: none;
+      }
+      
+      .hidden {
+          overflow: hidden;
+      }
+  </style>
+</head>
+<body>
+  <div id="startScreen">
+      <h1>🖥️ Privacy Screen</h1>
+      <p class="description">
+          Instantly hide your screen with a realistic black screen. 
+          Perfect for when you need quick privacy!
+      </p>
+      
+      <div class="instructions">
+          <h3>📋 How to Use:</h3>
+          <ul>
+              <li>Click the button below to activate</li>
+              <li>Screen goes black & enters fullscreen</li>
+              <li>Press <span class="key-combo">Ctrl + C</span> to exit</li>
+              <li>Works instantly when you need privacy!</li>
+          </ul>
+      </div>
+      
+      <button id="startButton">🚀 Start Fullscreen</button>
+  </div>
+  
+  <div id="blackscreen"></div>
+
+  <script>
+      let ctrlPressed = false;
+      let cPressed = false;
+      let privacyMode = false;
+      
+      // Request fullscreen
+      function goFullscreen() {
+          const elem = document.documentElement;
+          if (elem.requestFullscreen) {
+              elem.requestFullscreen().catch(() => {});
+          } else if (elem.webkitRequestFullscreen) {
+              elem.webkitRequestFullscreen().catch(() => {});
+          } else if (elem.msRequestFullscreen) {
+              elem.msRequestFullscreen().catch(() => {});
+          } else if (elem.mozRequestFullScreen) {
+              elem.mozRequestFullScreen().catch(() => {});
+          }
+      }
+      
+      // Exit fullscreen
+      function exitFullscreen() {
+          if (document.exitFullscreen) {
+              document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen().catch(() => {});
+          } else if (document.msExitFullscreen) {
+              document.msExitFullscreen().catch(() => {});
+          } else if (document.mozCancelFullScreen) {
+              document.mozCancelFullScreen().catch(() => {});
+          }
+      }
+      
+      // Start privacy mode
+      document.getElementById('startButton').addEventListener('click', () => {
+          privacyMode = true;
+          document.getElementById('startScreen').style.display = 'none';
+          document.getElementById('blackscreen').style.display = 'block';
+          document.body.classList.add('hidden');
+          
+          // Replace current history entry
+          if (window.history.replaceState) {
+              window.history.replaceState({}, '', 'about:blank');
+          }
+          
+          goFullscreen();
+      });
+      
+      // Re-fullscreen on any user interaction during privacy mode
+      document.addEventListener('click', () => {
+          if (privacyMode) goFullscreen();
+      });
+      
+      document.addEventListener('keydown', (e) => {
+          if (privacyMode && e.key !== 'Control' && e.key !== 'c' && e.key !== 'Meta') {
+              goFullscreen();
+          }
+      });
+      
+      // Monitor fullscreen exit and re-enter
+      document.addEventListener('fullscreenchange', () => {
+          if (privacyMode && !document.fullscreenElement) {
+              setTimeout(goFullscreen, 50);
+          }
+      });
+      
+      document.addEventListener('webkitfullscreenchange', () => {
+          if (privacyMode && !document.webkitFullscreenElement) {
+              setTimeout(goFullscreen, 50);
+          }
+      });
+      
+      // Prevent tab close with confirmation during privacy mode
+      window.addEventListener('beforeunload', (e) => {
+          if (privacyMode) {
+              e.preventDefault();
+              e.returnValue = '';
+              return '';
+          }
+      });
+      
+      // Detect Ctrl+C combination to exit
+      document.addEventListener('keydown', (e) => {
+          if (e.key === 'Control' || e.key === 'Meta') {
+              ctrlPressed = true;
+          }
+          if (e.key === 'c' || e.key === 'C') {
+              cPressed = true;
+          }
+          
+          if (privacyMode && ctrlPressed && cPressed) {
+              // Exit privacy mode
+              privacyMode = false;
+              exitFullscreen();
+              
+              // Open Google in new tab
+              window.open('https://www.google.com', '_blank');
+              
+              // Replace current page with Google
+              setTimeout(() => {
+                  window.location.replace('https://www.google.com');
+              }, 100);
+          }
+      });
+      
+      document.addEventListener('keyup', (e) => {
+          if (e.key === 'Control' || e.key === 'Meta') {
+              ctrlPressed = false;
+          }
+          if (e.key === 'c' || e.key === 'C') {
+              cPressed = false;
+          }
+      });
+      
+      // Prevent right-click during privacy mode
+      document.addEventListener('contextmenu', (e) => {
+          if (privacyMode) {
+              e.preventDefault();
+              goFullscreen();
+          }
+      });
+      
+      // Prevent common escape keys during privacy mode
+      document.addEventListener('keydown', (e) => {
+          if (privacyMode && (e.key === 'Escape' || e.key === 'F11')) {
+              e.preventDefault();
+              setTimeout(goFullscreen, 50);
+          }
+      });
+      
+      // Keep focus on window during privacy mode
+      window.addEventListener('blur', () => {
+          if (privacyMode) {
+              setTimeout(() => {
+                  window.focus();
+              }, 100);
+          }
+      });
+      
+      // Continuous fullscreen check during privacy mode
+      setInterval(() => {
+          if (privacyMode && !document.fullscreenElement && !document.webkitFullscreenElement) {
+              goFullscreen();
+          }
+      }, 500);
+      
+      // Prevent F12 and dev tools shortcuts during privacy mode
+      document.addEventListener('keydown', (e) => {
+          if (privacyMode && (e.key === 'F12' || 
+              (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+              (e.ctrlKey && e.shiftKey && e.key === 'J') ||
+              (e.ctrlKey && e.key === 'U'))) {
+              e.preventDefault();
+              goFullscreen();
+          }
+      });
+  </script>
+</body>
+</html>
